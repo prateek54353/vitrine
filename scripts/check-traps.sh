@@ -222,7 +222,7 @@ hits=$(files -exec awk '
                 out(gstart, "a song\047s title, artist or album in the log, which are a local file\047s tags: log SGLogName(uri, name) (Core/SGLog.h), SGTrackLogName or SGLyricsLogName, or say why it is safe in `// logged: <why>` on the line before")
             quoted = gjoined ~ /localizedDescription|localizedFailureReason|\.userInfo/
             # What a function of ours makes of the error is that function\047s to keep clean.
-            while (sub(/[A-Za-z_][A-Za-z0-9_]*\([^()]*\)/, "0", gjoined)) {}
+            while (sub(/[A-Za-z_][A-Za-z0-9_]*\([^()]*\)/, "0", gjoined)) { }
             for (name in failure) if (gjoined ~ ("[,:?][ \t]*" name "[ \t]*([,);:]|$)")) quoted = 1
             if (quoted && !gallowed) out(gstart, "an NSError in the log can name the user\047s files, servers or tokens: log SGErrorCode(error) (Core/SGLog.h), or say why it is safe in `// logged: <why>` on the line before")
         }
@@ -233,7 +233,7 @@ hits=$(files -exec awk '
     # typeof, which have no star of their own, it holds for every name.)
     code ~ /__weak/ {
         name = code
-        while (gsub(/\([^()]*\)|\[[^][]*\]|<[^<>]*>/, "", name)) {}
+        while (gsub(/\([^()]*\)|\[[^][]*\]|<[^<>]*>/, "", name)) { }
         if (name ~ /(^|[{;])[^{;(]*__weak[^;(]*,[ \t]*\*/ || name ~ /(^|[{;])[^{;(]*__weak[^;(]*\*[^;(]*,[ \t]*$/)
             out(FNR, "__weak holds for the first pointer only and the others are strong: declare each on a line of its own")
     }

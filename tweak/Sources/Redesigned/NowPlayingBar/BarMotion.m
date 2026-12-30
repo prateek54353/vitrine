@@ -1,3 +1,4 @@
+#import "Shared/AnimatedCovers/SGAnimatedCovers.h"
 // The mini player's cover moves once as another album starts to play, where Apple Music has an animated cover for it (Mod
 // Settings > Albums, "Animated mini player cover"). An album gets one pass, whatever becomes of it: the next song of the
 // same album has the same cover, so nothing plays. In the minimized tab bar's row, and with the player open, the cover
@@ -84,7 +85,7 @@ static const NSTimeInterval kNewSong = 0.2, kMinimizing = 0.15;
 }
 
 - (BOOL)mayPlay {
-    return SGEnabled(SGRKeyBarMotion) && SGMotionAppleMusicOn() && !SGRTabBarMinimized()
+    return !SGCoverForTrack(SGPlayerState().track, NO) && SGEnabled(SGRKeyBarMotion) && SGMotionAppleMusicOn() && !SGRTabBarMinimized()
         && [SGRMovingCover mayPlayIn:SGRNowPlayingArtworkView()];
 }
 

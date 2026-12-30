@@ -1,3 +1,4 @@
+#import "Shared/AnimatedCovers/SGAnimatedCovers.h"
 // Settings: a Vitrine settings row above Account in Spotify's settings list opens the mod's own page, its rows
 // grouped by what they are under a heading each: Look (Redesigned UI's switch, Appearance, Tab bar, Settings language),
 // Screens (Home, Library, Albums, Artists, Player, Lyrics, DJ and Podcasts, with Search in the redesign and Playlists
@@ -176,6 +177,7 @@ static UIViewController *modSettingsPage(void) {
     // Below iOS 26 its page has no artwork to pick.
     if (@available(iOS 26.0, *)) lockScreen.value = ^NSString *{ return SGLockScreenArtworkSummary(); };
     NSMutableArray<SGModRow *> *outside = [NSMutableArray arrayWithObject:lockScreen];
+    if (@available(iOS 26.0, *)) [outside addObject:pageRow(@"Animated Covers", @"photo", SGColorRGB(kOutsideTile), ^UIViewController *{ return SGAnimatedCoversPage(); })];
     // The Live Activity works under both looks, where ActivityKit's card does.
     if (@available(iOS 17.0, *)) {
         SGModRow *liveActivity = pageRow(@"Live Activity", @"iphone", SGColorRGB(kOutsideTile), ^UIViewController *{ return SGLiveActivitySettingsPage(); });

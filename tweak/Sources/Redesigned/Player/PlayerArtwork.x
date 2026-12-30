@@ -1,3 +1,4 @@
+#import "Shared/AnimatedCovers/SGAnimatedCovers.h"
 // Player redesign: the cover sits on the field with continuous corners and a soft shadow, and shrinks
 // back while playback is paused, the way the Music app's does. Spotify's lyric preview under it, and the cover's size
 // beside it, are Spotify's, as its own lyrics setting has them, while the lyrics line is off (PlayerLyricLine.x).
@@ -381,6 +382,7 @@ static void fill(UIView *view) {
     UIView *cover = coverIn(tilt);
     if (!cover) return;
     [sg_tilts addObject:tilt];
+    SGCoverHost(coverIn(showingTilt()), NO);
     // Kept hidden, it is whichever cover is showing: the first open can lay out a second cell in its place. Not animated,
     // though this pass may run inside Spotify's transition.
     if (sg_coverKeptHidden && cover != sg_hiddenCover && showingTilt() == tilt) {
