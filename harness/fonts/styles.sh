@@ -23,7 +23,7 @@ done
 } | sort -u | xargs -n 1 -P 6 sh -c '
     case $1 in */SkinArt.m) set -- "$1" -include matrix.h ;; esac
     file=$1; shift
-    xcrun clang -c -fobjc-arc -O0 -g -Wno-deprecated-declarations -target arm64-apple-ios17.0-macabi -isysroot "$SDK" \
+    xcrun clang -c -DSG_HARNESS_HAS_APP_LOOK=1 -fobjc-arc -O0 -g -Wno-deprecated-declarations -target arm64-apple-ios17.0-macabi -isysroot "$SDK" \
         -iframework "$SDK/System/iOSSupport/System/Library/Frameworks" -isystem "$SDK/System/iOSSupport/usr/include" -D__AEREGISTRY__ -D__DATETIMEUTILS__ \
         -I"$SRC" -I"$SRC/Redesigned/Player" -I"$SRC/Redesigned/Kit" -I"$SRC/Redesigned/Theme" -I"$SRC/Shared/VitrineDJ" -I"$SRC/Shared/Haptics" -I../player \
         "$@" "$file" -o "$OUT/$(basename "$file" .m).o"' sh
