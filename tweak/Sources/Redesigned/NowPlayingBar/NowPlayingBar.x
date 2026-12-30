@@ -1,3 +1,4 @@
+#import "Shared/AnimatedCovers/SGAnimatedCovers.h"
 // The redesign's now playing bar: the album-colored card becomes a glass card with its own artwork shape and the
 // progress line under the text. Spotify's own labels, buttons and gestures stay in place.
 //
@@ -1988,6 +1989,7 @@ static void styleNowPlayingBar(UIViewController *container) {
         if (SGRLegacyTabBarOn()) restyleCardContent(card, duration != nil);
         else restyleSystemCardContent(card, compact ? [card convertRect:frame fromView:container.view] : CGRectNull);
         // The text above stands by the picture the card had: a video episode's and a cover differ in width.
+        SGCoverHost(sg_cardArtwork, YES);
         if (compact && sg_cardArtwork != art) placeTexts(bar);
     }
     if (sg_barPlayView && (compact || showsNext() || sg_barPlayGlyph)) {

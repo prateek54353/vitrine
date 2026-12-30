@@ -1,3 +1,4 @@
+#import "Shared/AnimatedCovers/SGAnimatedCovers.h"
 // A local file's own cover where the native player shows Spotify's placeholder (Shared/LocalFiles/
 // LocalCover.m finds it). Spotify's player keeps a list of covers scrolled sideways, a cell per track in
 // the queue (Native/Player/Player.x), and the cell under the list's middle is the one playing; the cover
@@ -70,7 +71,9 @@ static void fillFront(UIScrollView *list) {
     for (UIView *cell in list.subviews) {
         if (!isCoverCell(cell) || middle < CGRectGetMinX(cell.frame) || middle > CGRectGetMaxX(cell.frame)) continue;
         sg_list = list;
-        if (!idle) fill(largestImageIn(cell));
+        UIImageView *image = largestImageIn(cell);
+        SGCoverHost(image, NO);
+        if (!idle) fill(image);
     }
 }
 

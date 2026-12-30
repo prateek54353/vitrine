@@ -1,3 +1,4 @@
+#import "Shared/AnimatedCovers/SGAnimatedCovers.h"
 // The device button of Spotify's own now playing bar, hidden on request.
 //
 // Tree (trees/test6.txt): the button row is a UIStackView holding Connect_EntryPointsImpl.ConnectStateView
@@ -40,12 +41,23 @@ CGRect SGNowPlayingCardFrameIn(UIView *host) {
 %hook _TtC18NowPlaying_BarImpl27NowPlayingBarViewController
 - (void)viewDidLayoutSubviews {
     %orig;
-    hideConnectButton(((UIViewController *)self).view);
+    UIView *bar = ((UIViewController *)self).view;
+    if (SGHidden(SGHideBarConnect)) hideConnectButton(bar);
+    if (@available(iOS 26.0, *)) {
+        __block UIView *art = nil;
+        SGForEachView(bar, ^(UIView *v) {
+            CGFloat w = v.bounds.size.width;
+            if (!art && w >= 36 && w <= 48 && fabs(w - v.bounds.size.height) < 1 &&
+                SGClassNamed(v.class, @"CoverArtTiltView")) art = v;
+        });
+        SGCoverHost(art, YES);
+    }
 }
 %end
 
 %ctor {
-    if (!SGNativeUI() || !SGHidden(SGHideBarConnect)) return;
+    if (!SGNativeUI()) return;
+    if (@available(iOS 26.0, *)) {} else if (!SGHidden(SGHideBarConnect)) return;
     %init;
     SGRequireClasses(@[@"_TtC18NowPlaying_BarImpl27NowPlayingBarViewController"]);
 }

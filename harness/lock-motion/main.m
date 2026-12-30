@@ -540,6 +540,29 @@ static void atRest(void) {
     sg_artwork = SGLockArtworkMotion;
 }
 
+static NSURL *local;
+NSURL *SGCoverForTrack(SPTPlayerTrack *track, BOOL lock) { return lock ? local : nil; }
+
+static void localAssignment(void) {
+    sg_artwork = SGLockArtworkOff;
+    local = [NSURL fileURLWithPath:@"/clips/localA"];
+    skip(song(@"custom-a", @"First", nil), nil, YES);
+    run();
+    check(shows(@"First", @"localA"), @"local artwork without catalog motion");
+    skip(song(@"custom-b", @"Second", nil), nil, NO);
+    run();
+    check(shows(@"Second", @"localA"), @"another song on the same album");
+    local = [NSURL fileURLWithPath:@"/clips/localB"];
+    [NSNotificationCenter.defaultCenter postNotificationName:@"SGCoversChanged" object:nil];
+    run();
+    check(shows(@"Second", @"localB"), @"replacement refreshes the current track");
+    local = nil;
+    [NSNotificationCenter.defaultCenter postNotificationName:@"SGCoversChanged" object:nil];
+    run();
+    check(shows(@"Second", @"still"), @"removal restores Spotify artwork");
+    sg_artwork = SGLockArtworkMotion;
+}
+
 int main(void) {
     @autoreleasepool {
         nextReady(YES);
@@ -560,6 +583,7 @@ int main(void) {
         everySong();
         withLyrics();
         atRest();
+        localAssignment();
         [NSFileManager.defaultManager removeItemAtPath:[NSTemporaryDirectory() stringByAppendingFormat:@"lock-motion-%d", getpid()] error:nil];
         printf(failures ? "%d failed\n" : "all passed\n", failures);
         return failures ? 1 : 0;

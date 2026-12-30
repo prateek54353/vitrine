@@ -1,3 +1,4 @@
+#import "Shared/AnimatedCovers/SGAnimatedCovers.h"
 // Player redesign: Animated artwork, the track's Canvas or Apple Music's animated cover behind the player,
 // the way the Music app draws it. The clip runs edge to edge from the top, sharp to near its foot, where
 // it dissolves into the color of its last rows, drawn on down to the bottom of the field, so it ends in
@@ -1026,8 +1027,17 @@ void SGPlayerMenuSetAnimatedArtwork(BOOL on) {
             });
         }];
     }
+    [NSNotificationCenter.defaultCenter addObserverForName:SGCoversChanged object:nil queue:nil usingBlock:^(NSNotification *note) {
+        [sg_follower restart];
+    }];
     sg_follower = [[SGMotionFollower alloc] initWithBegin:^BOOL(NSString *uri, SPTPlayerState *state) {
-        return beginTrack(uri);
+        BOOL walk = beginTrack(uri);
+        NSURL *local = SGCoverForTrack(state.track, NO);
+        if (walk && local) {
+            show(uri, local);
+            return NO;
+        }
+        return walk;
     } found:^(NSString *uri, NSURL *file) {
         if (file) show(uri, file);
         else rest();

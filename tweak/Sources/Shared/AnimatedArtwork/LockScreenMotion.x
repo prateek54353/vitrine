@@ -1,3 +1,4 @@
+#import "Shared/AnimatedCovers/SGAnimatedCovers.h"
 // The lock screen's artwork moves: the track's Canvas, else Apple Music's animated album cover, and with
 // Every song chosen, failing both, the cover over a moving blur of itself (SGFluidClip.h). iOS 26 takes a
 // local video through MPMediaItemAnimatedArtwork under one of two now playing keys, 1:1 or 3:4, of those
@@ -324,6 +325,9 @@ static void showCover(void) {
         sg_asked = [NSMutableArray array];
         // The last song's clip is taken off by what the walk says before its turn ends: found, or waiting. The lyrics fill the
         // same key (LyricsArtwork.x), so with them it goes here.
+        [NSNotificationCenter.defaultCenter addObserverForName:SGCoversChanged object:nil queue:nil usingBlock:^(NSNotification *note) {
+            [sg_follower restart];
+        }];
         sg_follower = [[SGMotionFollower alloc] initWithBegin:^BOOL(NSString *uri, SPTPlayerState *state) {
             sg_walk++;
             if (![uri isEqualToString:sg_uri]) {
@@ -339,6 +343,12 @@ static void showCover(void) {
             sg_title = state.track.trackTitle;
             sg_picture = pictureOf(state.track, metadata);
             sg_choice = SGLockScreenArtwork();
+            NSURL *local = SGCoverForTrack(state.track, YES);
+            if (local && !SGLockArtworkShowsLyrics(sg_choice)) {
+                dropReady();
+                show(local);
+                return NO;
+            }
             if (!motionOn(sg_choice)) {
                 dropReady();
                 sg_ready = nil;

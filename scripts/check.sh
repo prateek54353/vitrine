@@ -18,6 +18,7 @@ python3 scripts/check-change.py || status=1
 python3 scripts/tests/check-mistakes-test.py && echo "tests: scripts/tests/check-mistakes-test.py passed" || status=1
 python3 scripts/tests/check-nullable-test.py && echo "tests: scripts/tests/check-nullable-test.py passed" || status=1
 python3 harness/lossless/anchor.py --selftest || status=1
+python3 scripts/tests/animated-covers.py || status=1
 python3 scripts/tests/merge-gate.py || status=1
 
 out=$(mktemp -d "${TMPDIR:-/tmp}/vitrine-check.XXXXXX") || exit 1

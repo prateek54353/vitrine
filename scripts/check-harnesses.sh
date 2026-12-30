@@ -112,7 +112,7 @@ one() {
     else
         echo "FAILED  $script exits with $code:"
     fi
-    grep -E 'error:|Undefined symbols|referenced from|^ +"_|FAIL|Assertion' "$log" | head -12 | sed 's/^/        /'
+    grep -E 'error:|^ld:|Undefined symbols|referenced from|^ +"_|FAIL|Assertion' "$log" | head -12 | sed 's/^/        /'
     [ -s "$HARNESS_BROKEN" ] || tail -n 5 "$log" | sed 's/^/        /'
     mkdir -p out/harness-failed
     kept="out/harness-failed/$(date +%Y%m%d-%H%M%S)-$name.log"

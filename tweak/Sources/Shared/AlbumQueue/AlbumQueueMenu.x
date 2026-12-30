@@ -1,3 +1,4 @@
+#import "Shared/AnimatedCovers/SGAnimatedCovers.h"
 #import "Core/SGCore.h"
 #import "Shared/AdBlock/AdBlock.h"
 #import "Shared/LyricsTranslation/BatchTranslation.h"
@@ -522,7 +523,8 @@ void SGAlbumQueueInstall(UIViewController *menu) {
         native = @(hasNativeQueueRow(table));
         objc_setAssociatedObject(menu, &kNativeKey, native, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
-    if (native.boolValue) return;
+    if (@available(iOS 26.0, *)) SGCoverMenu(table, menu, uri);
+    if (native.boolValue || !SGHidden(SGKeyFakePremium)) return;
     SGAlbumQueueRow *row = objc_getAssociatedObject(menu, &kRowKey);
     if (!row) {
         row = [[SGAlbumQueueRow alloc] initWithFrame:CGRectZero];
@@ -596,7 +598,8 @@ void SGAlbumQueueInstall(UIViewController *menu) {
 }
 %end
 %ctor {
-    if (!SGHidden(SGKeyFakePremium)) return;
+    if (@available(iOS 26.0, *)) SGStartCovers();
+    else if (!SGHidden(SGKeyFakePremium)) return;
     %init;
     SGRequireClasses(@[@"_TtC24ContextMenu_InternalImpl25ContextMenuViewController",
                        kPageClass,
