@@ -62,7 +62,8 @@ static BOOL encode(CGImageSourceRef src, AVAssetImageGenerator *gen, SGAlbumCove
                                 !progress.cancelled && tries < 1000;
                  tries++)
                 [NSThread sleepForTimeInterval:0.005];
-            if (progress.cancelled || !input.readyForMoreMediaData || !adapter.pixelBufferPool) {
+            CVPixelBufferPoolRef pool = adapter.pixelBufferPool;
+            if (progress.cancelled || !input.readyForMoreMediaData || !pool) {
                 ok = NO;
                 break;
             }
@@ -73,7 +74,7 @@ static BOOL encode(CGImageSourceRef src, AVAssetImageGenerator *gen, SGAlbumCove
             CGImageRef image = frame(src, index, gen, time);
             CVPixelBufferRef buffer = NULL;
             if (!image ||
-                CVPixelBufferPoolCreatePixelBuffer(NULL, adapter.pixelBufferPool, &buffer) != kCVReturnSuccess) {
+                CVPixelBufferPoolCreatePixelBuffer(NULL, pool, &buffer) != kCVReturnSuccess) {
                 if (image)
                     CGImageRelease(image);
                 ok = NO;

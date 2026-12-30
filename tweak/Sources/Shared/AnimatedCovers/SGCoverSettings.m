@@ -49,8 +49,10 @@ static NSString *sizeText(long long count) {
     if (![thumbs objectForKey:c.asset]) {
         __weak UITableViewCell *weakCell = cell;
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+            NSString *path = c.preview.path;
+            if (!path.length) return;
             UIImage *thumb =
-                [[UIImage imageWithContentsOfFile:c.preview.path] imageByPreparingThumbnailOfSize:CGSizeMake(52, 52)];
+                [[UIImage imageWithContentsOfFile:path] imageByPreparingThumbnailOfSize:CGSizeMake(52, 52)];
             if (!thumb)
                 return;
             [thumbs setObject:thumb forKey:c.asset];

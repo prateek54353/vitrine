@@ -39,7 +39,9 @@ static void failed(void) {
     });
 }
 static long long bytes(NSURL *url) {
-    return [[NSFileManager.defaultManager attributesOfItemAtPath:url.path error:nil] fileSize];
+    NSString *path = url.path;
+    if (!path.length) return 0;
+    return [[NSFileManager.defaultManager attributesOfItemAtPath:path error:nil] fileSize];
 }
 static void discard(NSURL *file) {
     NSError *e = nil;
@@ -73,8 +75,8 @@ static void reload(void) {
         c.enabled = sqlite3_column_int(s, 5) != 0;
         c.title = column(s, 6);
         c.artist = column(s, 7);
-        [keep addObject:c.video.lastPathComponent];
-        [keep addObject:c.preview.lastPathComponent];
+        [keep addObject:[c.asset stringByAppendingString:@".mp4"]];
+        [keep addObject:[c.asset stringByAppendingString:@".jpg"]];
         long long video = bytes(c.video), still = bytes(c.preview);
         if (!video || !still)
             continue;
@@ -96,8 +98,10 @@ static void reload(void) {
                                                     includingPropertiesForKeys:nil
                                                                        options:0
                                                                          error:nil]) {
-        if ([@[ @"mp4", @"jpg", @"source", @"mov", @"gif", @"webp" ] containsObject:file.pathExtension] &&
-            ![keep containsObject:file.lastPathComponent])
+        NSString *name = file.lastPathComponent;
+        if (!name.length) continue;
+        if ([@[ @"mp4", @"jpg", @"source", @"mov", @"gif", @"webp" ] containsObject:name.pathExtension] &&
+            ![keep containsObject:name])
             discard(file);
     }
 }
@@ -134,10 +138,11 @@ void SGCoverImport(NSURL *url, NSString *album, NSProgress *progress) {
         SGCoverFinish(NO);
         return;
     }
-    if (!valid(album) || !url.isFileURL ||
-        ![[[NSFileManager.defaultManager attributesOfItemAtPath:url.path
-                                                          error:nil] fileType] isEqual:NSFileTypeRegular] ||
-        bytes(url) <= 0 || bytes(url) > 100000000) {
+    NSString *path = url.path;
+    NSDictionary *attributes = url.isFileURL && path.length
+        ? [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil] : nil;
+    if (!valid(album) || ![attributes.fileType isEqual:NSFileTypeRegular] ||
+        !attributes.fileSize || attributes.fileSize > 100000000) {
         SGCoverFinish(NO);
         return;
     }
@@ -162,7 +167,7 @@ void SGCoverImport(NSURL *url, NSString *album, NSProgress *progress) {
         c.title = same && [title isKindOfClass:NSString.class] ? title : old.title;
         c.artist = same ? track.artistName : old.artist;
         dispatch_async(queue, ^{
-            NSURL *input = [root URLByAppendingPathComponent:[[c.asset stringByAppendingString:@"-input"] stringByAppendingPathExtension:ext]];
+            NSURL *input = [root URLByAppendingPathComponent:[NSString stringWithFormat:@"%@-input.%@", c.asset, ext]];
             BOOL ok = db && [NSFileManager.defaultManager moveItemAtURL:tmp toURL:input error:nil] &&
                       SGRenderCover(input, c, progress);
             discard(tmp);
